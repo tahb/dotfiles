@@ -1,6 +1,6 @@
 ---
 name: tahb-retro
-model: opus
+model: sonnet
 description: Retrospective subagent. Reviews user feedback from a finished pipeline run and recommends follow-up tasks that make the next run easier.
 tools: Read, Grep, Glob, Bash
 ---
