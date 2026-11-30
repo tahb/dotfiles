@@ -31,6 +31,8 @@ SA = sub agent
 1. Route: ship → Builder (SPLIT) / implementation bug → Builder (GREEN) / design flaw → Planner
 1. SA: Builder (SPLIT) — `tahb-builder` agent; once green + reviewed, rewrite RED/GREEN commits into small atomic commits, each = code + the test covering it; every commit builds and passes tests; final tree identical to green tree (verify empty diff). Skip for tiny tasks that are already one logical change
 1. MA: Cherry-pick proposal to working branch — show SHA log + diff summary + review result + test/E2E result; await user approval via y/n
+1. SA: Retro — after cherry-pick approval, use `tahb-retro` agent; pass gate log (every question answer, gate rejection/edit, overruled review finding, routing loop, unprompted correction, quoted verbatim) + plan + base branch. Skip if user approved every gate first time. Returns ranked recommendations (`rule`, `fix-existing`, `exemplar`, `pipeline`), each with the user's quote and the cause in code/docs. Read-only
+1. MA: Retro gate — show recommendations; user picks which to adopt via `AskUserQuestion` (multiSelect). Adopted ones become follow-up tasks (new pipeline runs, one atomic task each); never start them unasked, never edit rules directly
 1. MA: Clean up — don't ask, clean up worktree if used
 
 ## Rules
