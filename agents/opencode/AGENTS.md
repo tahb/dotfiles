@@ -22,9 +22,9 @@ SA = sub agent
 1. SA: Scout — use `tahb-scout` agent
 1. SA: Planner — use `tahb-planner` agent; may emit tiny-task inline plan instead of file. Returns `NEEDS_INPUT` (questions) or `PLAN_DRAFT`. Subagents can't ask the user
 1. MA: Question relay — on `NEEDS_INPUT`, put its questions to the user verbatim with `AskUserQuestion` (no added opinions), then resume the same planner via `SendMessage` with the answers. Repeat until `PLAN_DRAFT`
-1. MA: Plan gate — show `PLAN_DRAFT`; await explicit user approval y/n. Approve → `SendMessage` "approved, write the file"; feedback → `SendMessage` it, get a new draft
+1. MA: Plan gate — show a short summary of `PLAN_DRAFT` (intent, files touched, steps, tests; ≤15 lines) plus the plan file path, not the full plan; await explicit user approval y/n. Approve → `SendMessage` "approved, write the file"; feedback → `SendMessage` it, get a new draft
 1. SA: Builder (RED) — `tahb-builder` agent, `$PHASE=red`; pass only plan file/inline plan + scout artifacts. Writes failing tests only, no prod code, runs them, returns tests + failing output
-1. MA: Test gate — show test list (name + what asserts), trimmed failing output, gaps vs plan's `## Tests`; await user Y/n. Reject → back to RED with feedback. Applies to tiny tasks too (show inline)
+1. MA: Test gate — show test list (name + one-line assert), failing output trimmed to ≤20 lines, gaps vs plan's `## Tests`; await user Y/n. Reject → back to RED with feedback. Applies to tiny tasks too (show inline)
 1. SA: Builder (GREEN) — resume the RED builder via `SendMessage` (don't spawn fresh: it already has the files in context), `$PHASE=green`; same worktree, approved tests frozen; implement + refactor
 1. SA: Reviewer — use `tahb-reviewer` agent, follow `code-review` skill
 1. SA: Tester Tests / E2E — use `tahb-tester` agent
