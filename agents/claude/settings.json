@@ -264,6 +264,10 @@
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/block-dangerous-git.sh\""
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/block-commit-message-noise.sh\""
           }
         ]
       },
