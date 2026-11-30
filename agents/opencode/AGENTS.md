@@ -25,11 +25,11 @@ SA = sub agent
 1. MA: Plan gate — show `PLAN_DRAFT`; await explicit user approval y/n. Approve → `SendMessage` "approved, write the file"; feedback → `SendMessage` it, get a new draft
 1. SA: Builder (RED) — `tahb-builder` agent, `$PHASE=red`; pass only plan file/inline plan + scout artifacts. Writes failing tests only, no prod code, runs them, returns tests + failing output
 1. MA: Test gate — show test list (name + what asserts), trimmed failing output, gaps vs plan's `## Tests`; await user Y/n. Reject → back to RED with feedback. Applies to tiny tasks too (show inline)
-1. SA: Builder (GREEN) — `tahb-builder` agent, `$PHASE=green`; same worktree, approved tests frozen; implement + refactor
+1. SA: Builder (GREEN) — resume the RED builder via `SendMessage` (don't spawn fresh: it already has the files in context), `$PHASE=green`; same worktree, approved tests frozen; implement + refactor
 1. SA: Reviewer — use `tahb-reviewer` agent, follow `code-review` skill
 1. SA: Tester Tests / E2E — use `tahb-tester` agent
 1. Route: ship → Builder (SPLIT) / implementation bug → Builder (GREEN) / design flaw → Planner
-1. SA: Builder (SPLIT) — `tahb-builder` agent; once green + reviewed, rewrite RED/GREEN commits into small atomic commits, each = code + the test covering it; every commit builds and passes tests; final tree identical to green tree (verify empty diff). Skip for tiny tasks that are already one logical change
+1. SA: Builder (SPLIT) — resume the same builder via `SendMessage`; once green + reviewed, rewrite RED/GREEN commits into small atomic commits, each = code + the test covering it; every commit builds and passes tests; final tree identical to green tree (verify empty diff). Skip for tiny tasks that are already one logical change
 1. MA: Cherry-pick proposal to working branch — show SHA log + diff summary + review result + test/E2E result; await user approval via y/n
 1. SA: Retro — after cherry-pick approval, use `tahb-retro` agent; pass gate log (every question answer, gate rejection/edit, overruled review finding, routing loop, unprompted correction, quoted verbatim) + plan + base branch. Skip if user approved every gate first time. Returns ranked recommendations (`rule`, `fix-existing`, `exemplar`, `pipeline`), each with the user's quote and the cause in code/docs. Read-only
 1. MA: Retro gate — show recommendations; user picks which to adopt via `AskUserQuestion` (multiSelect). Adopted ones become follow-up tasks (new pipeline runs, one atomic task each); never start them unasked, never edit rules directly
