@@ -26,6 +26,9 @@ ln -sfn "$DOTFILES/wezterm/.wezterm.lua" "$HOME/.wezterm.lua"
 echo "  RTK"
 # RTK — global project CLAUDE.md, picked up by all projects via directory traversal
 ln -sfn "$DOTFILES/agents/RTK.md" "$HOME/CLAUDE.md"
+# RTK config — macOS reads it from Application Support
+mkdir -p "$HOME/Library/Application Support/rtk"
+ln -sfn "$DOTFILES/rtk/config.toml" "$HOME/Library/Application Support/rtk/config.toml"
 
 echo "  claude"
 # Claude
