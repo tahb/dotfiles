@@ -15,7 +15,6 @@ if [ "$1" = "-c" ]; then
     "git reset --hard"
     "git clean -fd"
     "git clean -f"
-    "git branch -D"
     "git checkout \."
     "git restore \."
     "push --force"
