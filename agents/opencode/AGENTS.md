@@ -46,6 +46,7 @@ SA = sub agent
 - default to following any existing conventions rather than creating new ones
 - prefer Write/Edit over shell (heredoc, redirect, tee, sed -i) for file changes
 - RED: one commit only. Iterating on tests before test gate → squash into single RED commit (`git reset --soft <base>` + recommit) before showing gate. Never show user RED commit that later gets changed. Same for GREEN: squash fixups before SPLIT. RED/GREEN are working commits only; shipped history is the SPLIT atomic commits (one logical change each, test + code together, never a test-only or code-only commit unless the change has no testable behaviour)
+- before handing the user a branch to push, leave and remove the worktree it lives in: run `git worktree remove <path>` from the main checkout (absolute paths; the harness resets cwd), after confirming `git status --porcelain` is clean. Remove the worktree only, never the branch. Applies to any task, pipeline or not, including a worktree the session started in
 - one task must run over 10 minutes, stop it and verify situation with me before continuing
 
 @RTK.md
