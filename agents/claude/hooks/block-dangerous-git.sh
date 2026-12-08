@@ -15,6 +15,9 @@ DANGEROUS_PATTERNS=(
   "git restore \."
   "push --force"
   "reset --hard"
+  "gh pr create"
+  "gh stack submit.*--auto"
+  "gh api .*pulls"
 )
 
 for pattern in "${DANGEROUS_PATTERNS[@]}"; do
