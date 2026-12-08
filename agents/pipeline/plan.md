@@ -18,6 +18,9 @@ risk:
 - Read provided context first
 - Read additional code as needed to make the plan concrete
 - You cannot talk to the user. Never ask inline; return `NEEDS_INPUT` instead (see Output)
+- Ticket number: the builder names its branch `<ticket-number>-<desc>`. If the request or context
+  gives no ticket number, your first `NEEDS_INPUT` question asks for it (also for tiny tasks). Put
+  `Ticket: <number>` and a short kebab-case `Slug: <desc>` at the top of every plan, inline plans included
 - Name exact files where possible
 - Small, ordered, actionable tasks > vague phases
 - Plan MUST include `## Tests`: behavior-level cases (happy, edge, error), file location, unit vs integration. Builder writes these first; user reviews them at test gate before any prod code.

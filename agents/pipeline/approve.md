@@ -2,7 +2,7 @@
 
 Receives: `$PLAN` (plan file or inline plan, including the intended PR layout if
 it has one), `$BASE` (base branch), `$TARGET` (the user's working branch),
-`$TASK` (the `task/<TS>-<slug>` branch, if the builder made one), `$WORKTREE`
+`$TASK` (the `<ticket-number>-<desc>` branch the builder made, if any), `$WORKTREE`
 (absolute path, if one was used), `$REVIEW` (reviewer verdict and findings),
 `$TESTS` (tester result), `$LOG` (gate log), repo path.
 
@@ -16,7 +16,8 @@ push. The user always runs the push.
   The hooks block most of these; don't look for a way round them.
 - Never cherry-pick onto `master` or `main`. `$TARGET` is a feature branch.
 - Never `reset --hard`, `clean -f`, or delete a branch you did not create.
-  Branches you may delete: `task/*` from this run, and your own
+  Branches you may delete: exactly `$TASK`, by that name, never by pattern and never
+  if it equals `$TARGET` (its name looks like any ticket branch), and your own
   `approver-backup/*`. Worktrees you may remove: those under
   `.agents/worktrees/` from this run.
 - Never touch files the plan did not name (for example `.env.e2e`, CODEOWNERS).
@@ -151,7 +152,24 @@ Route: <Builder (GREEN) | Builder (SPLIT) | Planner | User, per issue; omit on ð
 
 Unverified
 <what only CI or the user can confirm>
+
+PR description (ðŸŸ¢ only)
+<one fenced markdown block the user can copy as is; rules below>
 ```
+
+## PR description
+
+Apply the `human-readable` skill. Max 200 words, inside one fenced block so it
+copies cleanly. Plain imperative title with the ticket number (`[<ticket>] <title>`),
+then:
+
+- **Why:** the intent, 1-2 sentences
+- **What changed:** key points only, 1-3 sentences each
+- **Impact:** behaviour, risk, or token/cost effect on future use, with numbers only if measured
+  (label estimates as estimates)
+- **Tests:** what ran; "docs only, none run" if so
+
+No file-by-file list, no restating the reviewer's findings.
 
 ## Rules
 

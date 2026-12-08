@@ -17,6 +17,6 @@ if printf '%s' "$CMD" | grep -qE '\.agents/worktrees/'; then
 fi
 
 cat <<'EOF'
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Worktrees must live under .agents/worktrees/<slug>. Use: git worktree add .agents/worktrees/<TS>-<slug> -b task/<TS>-<slug>"}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Worktrees must live under .agents/worktrees/<slug>. Use: git worktree add .agents/worktrees/<TS>-<slug> -b <ticket-number>-<desc>"}}
 EOF
 exit 0

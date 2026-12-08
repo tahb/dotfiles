@@ -10,16 +10,20 @@
     If worktrees enabled, create one before any code changes.
 
     ```bash
-      SLUG="…"
+      TICKET="…"   # from the plan's `Ticket:` line, e.g. BR-4674. No ticket in the plan → stop and ask
+      SLUG="…"     # short kebab-case description
       CALLER=$(git rev-parse --abbrev-ref HEAD)
       TS=$(date +%Y%m%d-%H%M%S)
       WT="$(pwd)/.agents/worktrees/${TS}-${SLUG}"
       git worktree prune
-      git worktree add -b "task/${TS}-${SLUG}" "$WT"
+      git worktree add -b "${TICKET}-${SLUG}" "$WT"
       echo "worktree: $WT"
     ```
 
-    Store `$WT`, `$CALLER`, `$TS`, `$SLUG`. Use absolute paths or `git -C "$WT"`.
+    Branch name is `<ticket-number>-<desc>` (e.g. `BR-4674-backbilling-e2e`), no timestamp and no
+    `task/` prefix. If that branch already exists, `git worktree add -b` fails: stop and ask, never
+    reuse or reset it. Store `$WT`, `$CALLER`, `$TICKET`, `$SLUG`, and the branch name as `$TASK`
+    (the approver deletes by this exact name). Use absolute paths or `git -C "$WT"`.
 
 2. RED (only if `$PHASE=red`)
 
