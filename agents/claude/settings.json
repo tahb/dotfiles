@@ -248,10 +248,10 @@
       "Read(**/.env)",
       "Read(.env)"
     ],
-    "ask": [
-    ],
+    "ask": [],
     "defaultMode": "default"
   },
+  "model": "sonnet",
   "hooks": {
     "PreToolUse": [
       {
@@ -379,9 +379,8 @@
     "enabled": true,
     "mode": "hold"
   },
-  "theme": "light-daltonized",
+  "theme": "dark-ansi",
   "remoteControlAtStartup": false,
   "inputNeededNotifEnabled": true,
-  "voiceEnabled": true,
-  "model": "sonnet"
+  "voiceEnabled": true
 }
