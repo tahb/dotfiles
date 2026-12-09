@@ -1,0 +1,131 @@
+#!/bin/bash
+# 50 minutes on, 15 off. A dialog appears when focus ends: Snooze 10 min or
+# Start break (ignore it for 2 minutes and the break starts anyway). When the
+# break ends, "I'm back" starts the next 50 minutes from your check-in. Uses
+# wall-clock deadlines so sleep/wake is safe.
+#
+#   pomodoro status    launchd state, current phase and time left
+#   pomodoro start     install/load the LaunchAgent (starts a fresh focus block)
+#   pomodoro stop      unload it until next login or `pomodoro start`
+#   pomodoro restart   stop then start (resets the timer)
+#   pomodoro logs      tail the log
+#   pomodoro run       the loop itself (launchd runs this)
+#
+# Durations are overridable for testing: POMODORO_WORK_SECS, POMODORO_BREAK_SECS,
+# POMODORO_SNOOZE_SECS, POMODORO_TICK_SECS, POMODORO_DIALOG_WAIT_SECS,
+# POMODORO_SOUND_BREAK, POMODORO_SOUND_FOCUS (names in /System/Library/Sounds),
+# POMODORO_STATE.
+set -u
+
+WORK=${POMODORO_WORK_SECS:-3000}
+BREAK=${POMODORO_BREAK_SECS:-900}
+SNOOZE=${POMODORO_SNOOZE_SECS:-600}
+TICK=${POMODORO_TICK_SECS:-5}
+DIALOG_WAIT=${POMODORO_DIALOG_WAIT_SECS:-120}
+SOUND_BREAK=${POMODORO_SOUND_BREAK:-Submarine}
+SOUND_FOCUS=${POMODORO_SOUND_FOCUS:-Hero}
+BREAK_MINS=$((BREAK / 60))
+STATE=${POMODORO_STATE:-$HOME/.local/state/pomodoro/state}
+ICON_FILE="$HOME/dotfiles/pomodoro/tomato.icns"
+ICON="note"
+[[ -r $ICON_FILE ]] && ICON="POSIX file \"$ICON_FILE\""
+LABEL=com.thipkin.pomodoro
+DOMAIN="gui/$(id -u)"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+LOG="$HOME/.local/state/pomodoro/pomodoro.log"
+
+now() { date +%s; }
+
+set_phase() { # phase deadline
+  printf '%s %s %s\n' "$1" "$2" "${3:-}" >"$STATE"
+}
+
+loaded() { launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; }
+
+start() {
+  if loaded; then echo "already running"; return 0; fi
+  "$HOME/dotfiles/pomodoro/install.sh"
+  echo "started"
+}
+
+stop() {
+  if ! loaded; then echo "not running"; return 0; fi
+  launchctl bootout "$DOMAIN/$LABEL"
+  rm -f "$STATE"
+  echo "stopped (returns at next login or with: pomodoro start)"
+}
+
+status() {
+  local phase deadline left
+  if ! loaded; then
+    echo "stopped"
+    return 1
+  fi
+  if [[ ! -r $STATE ]]; then
+    echo "running, no phase yet"
+    return 0
+  fi
+  read -r phase deadline _ <"$STATE"
+  left=$((deadline - $(now)))
+  ((left < 0)) && left=0
+  printf '%s: %dm%02ds left\n' "$phase" $((left / 60)) $((left % 60))
+}
+
+wait_until() { # deadline
+  local left
+  while ((($1 - $(now)) > 0)); do
+    left=$(($1 - $(now)))
+    sleep $((left < TICK ? left : TICK))
+  done
+}
+
+# dialog <message> <sound> <give-up-secs|""> <button>... ; last button is the
+# default. Prints the chosen button, or nothing if it timed out or was Esc'd.
+dialog() {
+  local msg=$1 sound=$2 giveup=$3 buttons="" b out
+  shift 3
+  for b in "$@"; do buttons+="\"$b\","; done
+  afplay "/System/Library/Sounds/$sound.aiff" >/dev/null 2>&1 &
+  out=$(osascript -e "display dialog \"$msg\" with title \"🍅 Pomodoro\" \
+buttons {${buttons%,}} default button \"${!#}\" with icon $ICON \
+${giveup:+giving up after $giveup}" 2>/dev/null)
+  sed -n 's/^button returned:\([^,]*\).*/\1/p' <<<"$out"
+}
+
+run() {
+  local choice snooze_btn="Snooze $((SNOOZE / 60)) min" break_btn="Start break"
+  mkdir -p "$(dirname "$STATE")"
+  while :; do
+    set_phase focus $(($(now) + WORK))
+    wait_until $(($(now) + WORK))
+
+    # Ignoring or dismissing the dialog starts the break, so it never stalls.
+    while :; do
+      choice=$(dialog "Focus block done. Take a $((BREAK / 60))-minute break.
+Eye and movement break: look at something far away, stand up, walk, stretch." \
+        "$SOUND_BREAK" "$DIALOG_WAIT" "$snooze_btn" "$break_btn")
+      [[ $choice == "$snooze_btn" ]] || break
+      set_phase snoozed $(($(now) + SNOOZE))
+      wait_until $(($(now) + SNOOZE))
+    done
+
+    set_phase break $(($(now) + BREAK))
+    wait_until $(($(now) + BREAK))
+
+    # The next focus block is timed from your check-in, not the break's end.
+    set_phase checkin "$(now)"
+    # Re-ask if it was dismissed with Esc rather than answered.
+    until [[ $(dialog "Break over. Check in when you're back." \
+      "$SOUND_FOCUS" "" "I'm back") == "I'm back" ]]; do :; done
+  done
+}
+
+case ${1:-run} in
+  run) run ;;
+  status) status ;;
+  start) start ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  logs) tail -n 50 -f "$LOG" ;;
+  *) echo "usage: pomodoro {status|start|stop|restart|logs|run}" >&2; exit 2 ;;
+esac
