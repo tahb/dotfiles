@@ -1,8 +1,8 @@
 #!/bin/bash
-# 50 minutes on, 15 off. A dialog appears when focus ends: Snooze 10 min or
-# Start break (ignore it for 2 minutes and the break starts anyway). When the
-# break ends, "I'm back" starts the next 50 minutes from your check-in. Uses
-# wall-clock deadlines so sleep/wake is safe.
+# 50 minutes on, 15 off. A dialog appears when focus ends: Snooze 10 min,
+# Start break (ignore it for 2 min and it starts anyway), or Skip break
+# (go straight to the next focus block). "I'm back" starts the next 50 min.
+# Wall-clock deadlines so sleep/wake is safe.
 #
 #   pomodoro status    launchd state, current phase and time left
 #   pomodoro start     install/load the LaunchAgent (starts a fresh focus block)
@@ -93,7 +93,8 @@ ${giveup:+giving up after $giveup}" 2>/dev/null)
 }
 
 run() {
-  local choice snooze_btn="Snooze $((SNOOZE / 60)) min" break_btn="Start break"
+  local choice snooze_btn="Snooze $((SNOOZE / 60)) min"
+  local break_btn="Start break" skip_btn="Skip break" skip=0
   mkdir -p "$(dirname "$STATE")"
   while :; do
     set_phase focus $(($(now) + WORK))
@@ -103,12 +104,14 @@ run() {
     while :; do
       choice=$(dialog "Focus block done. Take a $((BREAK / 60))-minute break.
 Eye and movement break: look at something far away, stand up, walk, stretch." \
-        "$SOUND_BREAK" "$DIALOG_WAIT" "$snooze_btn" "$break_btn")
+        "$SOUND_BREAK" "$DIALOG_WAIT" "$snooze_btn" "$skip_btn" "$break_btn")
+      [[ $choice == "$skip_btn" ]] && { skip=1; break; }
       [[ $choice == "$snooze_btn" ]] || break
       set_phase snoozed $(($(now) + SNOOZE))
       wait_until $(($(now) + SNOOZE))
     done
 
+    [[ $skip -eq 0 ]] || { skip=0; continue; }
     set_phase break $(($(now) + BREAK))
     wait_until $(($(now) + BREAK))
 

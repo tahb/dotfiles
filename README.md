@@ -47,7 +47,7 @@ git clone git@github.com:tahb/dotfiles.git
 | Pi | `brew install pi-coding-agent` | `~/.pi/agent/` |
 | Pomodoro | LaunchAgent via `pomodoro/install.sh` | `~/Library/LaunchAgents/com.thipkin.pomodoro.plist` |
 
-Pomodoro runs 50 min focus / 15 min break from login. A dialog appears when focus ends:
+Pomodoro runs 50 min focus / 10 min break from login. A dialog appears when focus ends:
 Snooze 10 min or Start break (ignored for 2 minutes, the break starts anyway). When the
 break ends, "I'm back" starts the next 50 minutes from your check-in. Control it with
 `pomodoro status|start|stop|restart|logs`.
