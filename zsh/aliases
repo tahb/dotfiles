@@ -58,3 +58,14 @@ function claude() {
   cp ~/dotfiles/agents/claude/settings.json ~/.claude/settings.json
   command claude "$@"
 }
+
+# pi — open an ssh tunnel to the Ollama on ai-server first if nothing listens locally
+function pi() {
+  local port=${PI_TUNNEL_PORT:-11434} host=${PI_TUNNEL_HOST:-ai-server}
+  if ! nc -z localhost "$port" 2>/dev/null; then
+    ssh -f -N -o ExitOnForwardFailure=yes -o ConnectTimeout=5 \
+      -L "${port}:localhost:${port}" "$host" \
+      || echo "pi: tunnel to $host failed, continuing anyway" >&2
+  fi
+  command pi "$@"
+}
