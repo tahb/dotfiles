@@ -1,7 +1,7 @@
 {
   "lastChangelogVersion": "1.4.0",
-  "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-5.5",
+  "defaultProvider": "ollama",
+  "defaultModel": "qwen36-a3b-agent",
   "extensions": [
     "~/dotfiles/agents/pi/ollama.js"
   ],
