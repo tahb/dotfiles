@@ -26,6 +26,7 @@ SOUND_BREAK=${POMODORO_SOUND_BREAK:-Submarine}
 SOUND_FOCUS=${POMODORO_SOUND_FOCUS:-Hero}
 BREAK_MINS=$((BREAK / 60))
 STATE=${POMODORO_STATE:-$HOME/.local/state/pomodoro/state}
+SKIP_FILE="$HOME/.local/state/pomodoro/skip"
 ICON_FILE="$HOME/dotfiles/pomodoro/tomato.icns"
 ICON="note"
 [[ -r $ICON_FILE ]] && ICON="POSIX file \"$ICON_FILE\""
@@ -100,6 +101,12 @@ run() {
     set_phase focus $(($(now) + WORK))
     wait_until $(($(now) + WORK))
 
+    # CLI skip check
+    if [[ -f $SKIP_FILE ]]; then
+        rm -f $SKIP_FILE
+        continue
+    fi
+
     # Ignoring or dismissing the dialog starts the break, so it never stalls.
     while :; do
       choice=$(dialog "Focus block done. Take a $((BREAK / 60))-minute break.
@@ -114,6 +121,12 @@ Eye and movement break: look at something far away, stand up, walk, stretch." \
     [[ $skip -eq 0 ]] || { skip=0; continue; }
     set_phase break $(($(now) + BREAK))
     wait_until $(($(now) + BREAK))
+
+    # CLI skip check
+    if [[ -f $SKIP_FILE ]]; then
+        rm -f $SKIP_FILE
+        continue
+    fi
 
     # The next focus block is timed from your check-in, not the break's end.
     set_phase checkin "$(now)"
@@ -130,5 +143,13 @@ case ${1:-run} in
   stop) stop ;;
   restart) stop; start ;;
   logs) tail -n 50 -f "$LOG" ;;
-  *) echo "usage: pomodoro {status|start|stop|restart|logs|run}" >&2; exit 2 ;;
+  skip)
+    if ! loaded; then
+      echo "not running"
+      exit 1
+    fi
+    touch "$SKIP_FILE"
+    echo "skip requested"
+    ;;
+  *) echo "usage: pomodoro {status|start|stop|restart|logs|skip|run}" >&2; exit 2 ;;
 esac
