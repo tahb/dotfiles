@@ -16,8 +16,8 @@ rex.bind("cmd+shift+j", "pane.resize", { direction = "down", amount = 10 })
 -- Window / tab operations
 rex.bind("cmd+t", "client.tab.new")
 rex.bind("cmd+w", "client.tab.close")
-rex.bind("cmd+shift+left", "client.tab.prev")
-rex.bind("cmd+shift+right", "client.tab.next")
+-- rex.bind("cmd+shift+left", "client.tab.prev")
+-- rex.bind("cmd+shift+right", "client.tab.next")
 rex.bind("cmd+shift+1", "client.tab.goto", { index = 1 })
 rex.bind("cmd+shift+2", "client.tab.goto", { index = 2 })
 rex.bind("cmd+shift+3", "client.tab.goto", { index = 3 })
@@ -35,8 +35,8 @@ rex.bind("cmd+shift+z", "pane.zoom")
 rex.bind("cmd+shift+s", "session.switch")
 
 -- Terminal
-rex.bind("cmd+shift+c", "terminal.clear")
-rex.bind("cmd+shift+r", "terminal.reset")
+rex.bind("cmd+shift+c", "com.superlogical.terminal.clear")
+rex.bind("cmd+shift+r", "com.superlogical.terminal.reset")
 
 -- Split direction key sequence (ctrl+b > like tmux)
 rex.mode("split", { exclusive = true })
