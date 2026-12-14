@@ -12,6 +12,7 @@ Challenge my assumptions and reasoning. Offer skeptical viewpoints. Correct me p
 - break into small tasks
 - touch only what you must; don't change adjacent code
 - follow existing conventions rather than creating new ones
+- scripting: write new scripts, one-off helpers and automation in Go (`go run`), not Python, Perl, Ruby or Node, or shell. Go only. Existing scripts stay as they are unless asked
 - follow the task's spec exactly; don't add or keep behaviour it rules out
 - verify before finishing: run the code or tests, or at least a syntax check
 - never push to remote `master`/`main`

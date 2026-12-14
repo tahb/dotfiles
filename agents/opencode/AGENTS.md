@@ -45,6 +45,7 @@ SA = sub agent
 - touch only what you must; don't change adjacent code
 - default to following any existing conventions rather than creating new ones
 - prefer Write/Edit over shell (heredoc, redirect, tee, sed -i) for file changes
+- scripting: write new scripts, one-off helpers and automation in Go (`go run`), not Python, Perl, Ruby or Node, or shell. Go only. Existing scripts stay as they are unless asked
 - RED: one commit only. Iterating on tests before the test check → squash into single RED commit (`git reset --soft <base>` + recommit) before the check. Never show user RED commit that later gets changed. Same for GREEN: squash fixups before SPLIT. RED/GREEN are working commits only; shipped history is the SPLIT atomic commits (one logical change each, test + code together, never a test-only or code-only commit unless the change has no testable behaviour)
 - never push to remote `master`/`main`. Branches push only to a remote branch of the same name: `git push -u origin HEAD:refs/heads/<branch-name>` (explicit refspec; a branch cut from `origin/master` tracks it, so a bare `git push` can target master). Never leave a task branch tracking `origin/master`
 - before handing the user a branch to push, leave and remove the worktree it lives in: run `git worktree remove <path>` from the main checkout (absolute paths; the harness resets cwd), after confirming `git status --porcelain` is clean. Remove the worktree only, never the branch. Applies to any task, pipeline or not, including a worktree the session started in
