@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+# Open the first installed terminal: Rex > Herdr > Ghostty
+
+for app in Rex Herdr Ghostty; do
+  if open -Ra "$app" 2>/dev/null; then
+    exec open -a "$app"
+  fi
+done
+
+echo "term: no terminal app found (Rex, Herdr, Ghostty)" >&2
+exit 1

@@ -86,7 +86,7 @@ alt-ctrl-shift-equal = 'resize smart +50'
 # alt-1 = ['exec-and-forget open -a "Google Chrome"', 'workspace 1']      # Browser
 alt-1 = ['exec-and-forget sh -c "case $(hostname -s) in fatrascal) open -a \"Firefox\";; *) open -a \"Google Chrome\";; esac"', 'workspace 1']
 alt-2 = ['exec-and-forget open -a "Visual Studio Code"', 'workspace 2'] # Editor
-alt-4 = ['exec-and-forget open -a "Rex"', 'workspace T']            # Terminal
+alt-4 = ['exec-and-forget $HOME/dotfiles/bin/term', 'workspace T']            # Terminal
 alt-5 = ['exec-and-forget open -a "Notes"', 'workspace N']              # Notes
 alt-6 = ['exec-and-forget open -a "Slack"', 'workspace S']              # Slack
 alt-7 = 'workspace 7'  # Spare
@@ -98,14 +98,14 @@ alt-c = ['exec-and-forget open -a "Visual Studio Code"', 'workspace 1'] # Editor
 alt-e = ['exec-and-forget open -a "Visual Studio Code"', 'workspace 1'] # Editor
 alt-g = ['exec-and-forget open -a "GitHub Desktop"', 'workspace G']     # GitHub Desktop
 alt-n = ['exec-and-forget open -a "Notes"', 'workspace N']              # Notes
-alt-q = ['exec-and-forget open -a "Rex"', 'workspace T']            # Terminal
+alt-q = ['exec-and-forget $HOME/dotfiles/bin/term', 'workspace T']            # Terminal
 alt-s = ['exec-and-forget open -a "Slack"', 'workspace S']              # Slack
-alt-t = ['exec-and-forget open -a "Rex"', 'workspace T']            # Terminal
+alt-t = ['exec-and-forget $HOME/dotfiles/bin/term', 'workspace T']            # Terminal
 alt-w = ['exec-and-forget open -a "GitHub Desktop"', 'workspace G']     # GitHub Desktop
 alt-z = ['exec-and-forget open -a "zoom.us"', 'workspace Z']            # Zoom
 
 # Hyper keys (Alt+Ctrl+Shift)
-alt-ctrl-shift-4 = ['exec-and-forget open -a "Rex"', 'workspace T']            # Terminal
+alt-ctrl-shift-4 = ['exec-and-forget $HOME/dotfiles/bin/term', 'workspace T']            # Terminal
 alt-ctrl-shift-5 = ['exec-and-forget open -a "Notes"', 'workspace N']              # Notes
 alt-ctrl-shift-6 = ['exec-and-forget open -a "Slack"', 'workspace S']              # Slack
 alt-ctrl-shift-f = 'fullscreen'
@@ -116,7 +116,7 @@ alt-ctrl-shift-s = ['exec-and-forget open -a "Slack"', 'workspace S']           
 alt-ctrl-shift-q = ['exec-and-forget open -a "Google Chrome"', 'workspace 1']      # Browser
 alt-ctrl-shift-w = ['exec-and-forget open -a "Visual Studio Code"', 'workspace 2'] # Editor
 alt-ctrl-shift-e = ['exec-and-forget open -a "GitHub Desktop"', 'workspace G']     # GitHub Desktop
-alt-ctrl-shift-r = ['exec-and-forget open -a "Rex"', 'workspace T']            # Terminal
+alt-ctrl-shift-r = ['exec-and-forget $HOME/dotfiles/bin/term', 'workspace T']            # Terminal
 
 # --- Move Windows to Workspaces ---
 alt-shift-1 = 'move-node-to-workspace 1'
@@ -196,6 +196,14 @@ run = "move-node-to-workspace G"
 # --- Terminal ---
 [[on-window-detected]]
 if.app-id = 'com.superlogical.rex'
+run = "move-node-to-workspace T"
+
+[[on-window-detected]]
+if.app-id = 'dev.herdr.app'
+run = "move-node-to-workspace T"
+
+[[on-window-detected]]
+if.app-id = 'com.mitchellh.ghostty'
 run = "move-node-to-workspace T"
 
 # --- Productivity ---
