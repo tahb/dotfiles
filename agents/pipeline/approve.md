@@ -32,9 +32,10 @@ push. The user always runs the push.
    main checkout), `git log $BASE..HEAD`, `gh stack view` (if a stack exists),
    `gh pr view <n> --json baseRefName,state,isDraft,commits,reviews,comments`
    for each PR, and whether `$TARGET` equals origin.
-2. Verify, never trust. Re-run build, vet and the tests the plan names. Check
-   the reviewer's findings are each fixed, or overruled with the user's quote in
-   `$LOG`.
+2. Verify, never trust. Re-run build, vet and the fast linters. Do not run the
+   test suite: the tester already ran it, so read `$TESTS` and confirm its `Tree:`
+   equals `git rev-parse HEAD^{tree}` (SPLIT changes SHAs, not the tree). Check the reviewer's findings are each fixed, or overruled
+   with the user's quote in `$LOG`.
 3. Check the push range. List every commit that would go out. Each must belong to
    the plan. Flag any that does not (stray commits, env files, another task's
    work).
@@ -59,7 +60,8 @@ push. The user always runs the push.
       (name it, and say so). Rebase each branch above the changed one
     - never leave a detached HEAD; point the branch at the result
     - verify: the final tree diffs empty against the pre-rewrite tree
-      (`git diff <backup> HEAD`), every commit builds, tests still pass
+      (`git diff <backup> HEAD`) and every commit builds. An empty diff means
+   `$TESTS` still holds
 7. Give the verdict (below). Not 🟢: stop here and report.
 8. On 🟢, cherry-pick:
     - from the main checkout, check out `$TARGET`, which must be clean
@@ -114,44 +116,35 @@ another agent.
 
 ## Output
 
-Human-readable. Lead with the verdict and one sentence why.
+Human-readable. Lead with the verdict and one sentence why. Keep it short: the
+sections marked "if any" appear only when they have content.
 
 ```
 <🟢|🟡|🔴> <Approval recommended|Changes recommended|Hold>
 <one sentence reason>
 
-<N open issues | No open issues>
+Open issues (if any)
 <Severity> <issue> (one line each, most severe first)
-<N files not reviewed, with why>
 
 What changed
-<2-3 sentences of intent, then one line per file>
-
-Changed assertions
-<test, before, after; "none" if none>
+<2-3 sentences of intent>
 
 Push range
 <commits that go out, and any commit left out with where it is parked>
 
-History changes
-<what you rewrote, the backup branch name, the empty-diff result; "none">
+Done (🟢 only)
+<cherry-pick result with the empty-diff check, history rewrite with the backup
+branch name, worktree and branches removed; say so plainly if a step was not done and why>
 
-Cherry-pick
-<commits landed on $TARGET and the empty-diff result; "not done" with why>
-
-Cleanup
-<worktree removed, branches deleted; "not done" with why>
-
-Ready to push
-<$TARGET checked out, clean, upstream; or what is blocking>
+Changed assertions (if any)
+<test, before, after>
 
 Next action
 <exact command for the user, force push or not, and the reason>
-Rejected: <the alternative and why>
-Route: <Builder (GREEN) | Builder (SPLIT) | Planner | User, per issue; omit on 🟢>
+Route: <Builder (GREEN) | Builder (SPLIT) | Planner | User, per issue; 🟡/🔴 only>
 
-Unverified
-<what only CI or the user can confirm>
+Unverified (if any)
+<what only CI or the user can confirm, and any files not reviewed>
 
 PR description (🟢 only)
 <one fenced markdown block the user can copy as is; rules below>

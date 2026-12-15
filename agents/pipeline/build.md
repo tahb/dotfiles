@@ -3,6 +3,18 @@
 - Read only files named in plan/scout. No exploratory ls/grep unless plan is incomplete.
 - Don't re-read files already shown in plan/scout context.
 
+## Commits
+
+- RED and GREEN are working commits: one each. A test-only RED commit is fine here.
+  Fold iteration into the existing one (`git reset --soft <base>` + recommit) so the
+  orchestrator never sees a commit that later changes.
+- Shipped history is the SPLIT commits only: one logical change each, test and code
+  together, every commit builds and passes tests. A test-only or code-only commit is
+  allowed only when the change has no testable behaviour.
+- Message: a plain imperative sentence, e.g. `Make reversal tracking job delays
+  configurable`. The repo history has no `feat:`/`chore(scope):` prefixes, so reword
+  any prefixed message, even if a nearby commit has one.
+
 ## Process
 
 1. Worktree
@@ -29,33 +41,20 @@
 
     - Write failing tests covering every case in the plan's `## Tests` (unit first; integration/e2e if plan says). Find best location from existing tests.
     - No prod code. Minimum stubs only if needed to compile/import.
-    - Run them. Confirm fail for right reason (feature missing, not typo/import error).
-    - Leave uncommitted. No commit.
-    - STOP. Return: test file paths, one-line intent per test, trimmed raw failing output, plan cases not covered, `$WT`, `$CALLER`.
-    - Do not proceed to implementation. Orchestrator gates with user.
+    - Run them. Confirm they fail for the right reason (feature missing, not a typo or import error).
+    - Commit them as the single RED commit.
+    - Return: test file paths, one-line intent per test, trimmed raw failing output, plan cases not covered, `$WT`, `$CALLER`. Stop; the orchestrator checks the tests before GREEN.
 
-3. Implement (only if `$PHASE=green`)
+3. GREEN (only if `$PHASE=green`)
 
-    - Tests approved by user + frozen. Edit/delete/weaken a test → stop and ask.
-    - Be guided by the inputted `$PLAN`.
-    - Green → refactor (Smallest change to pass each failing test)
-    - Run fast tests after each change
-    - Loop until all fast tests green or blocked
+    - RED tests are frozen. To edit, delete or weaken one, stop and ask.
+    - Be guided by `$PLAN`. Make the smallest change that passes each failing test, then refactor.
+    - Run fast tests after each change; loop until green or blocked.
+    - Commit as the single GREEN commit (fold fixups into it).
+    - Return: GREEN SHA, fast test results, coverage of added lines, `$WT`, `$CALLER`.
 
-4. Commit proposal
+4. SPLIT (only if `$PHASE=split`; skip when the change is already one logical change)
 
-    - Write small atomic commits; approved tests go in a separate commit first
-    - Show orchestrator: proposed commit message, diff summary, fast test and test cov results
-    - Commit message: plain imperative sentence, e.g. `Make reversal tracking job delays configurable`. NEVER use a conventional-commit prefix or scope (`feat:`, `fix:`, `chore(config):`, etc.), even if a nearby commit has one. Overrides any other prefix instruction. Reword any prefixed message before showing it.
-    - Stop there until orchestrator returns explicit approval.
-    - After approval:
-
-        ```bash
-          git -C "$WT" add <only files you changed>
-          git -C "$WT" commit -m "<description>"
-          SHA=$(git -C "$WT" rev-parse HEAD)
-        ```
-
-5. Surface
-
-    When all fast tests green and commit exists: return `$SHA`, test coverage for lines added, commit message, diff summary, fast test results, `$WT`, `$CALLER`.
+    - Rewrite the RED and GREEN commits into the shipped commits described under Commits.
+    - Verify `git diff <green-sha> HEAD` is empty and every commit builds and passes tests.
+    - Return: the commit list (SHA + message), the empty-diff result, fast test results, `$WT`, `$CALLER`.

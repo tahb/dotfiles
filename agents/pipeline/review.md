@@ -2,13 +2,14 @@
 
 ## Process
 
-1. Receive commit SHA + plan path.
+1. Receive base branch + plan path. Review the branch as it stands, not one SHA: the
+   builder's SPLIT rewrites commits but leaves the tree unchanged.
 2. Read plan. Know what was meant to be built.
 3. Review:
 
    ```bash
-   git show {SHA} --stat
-   git show {SHA}
+   git diff {base}...HEAD --stat
+   git diff {base}...HEAD
    ```
 
 4. Open changed files; grep for callers/callees of changed symbols.

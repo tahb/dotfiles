@@ -5,203 +5,101 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 # Test-Driven Development (TDD)
 
-## Overview
+Write the test first, watch it fail, then write the minimum code to pass. A test you never
+saw fail may not test the thing you think it does.
 
-Write the test first. Watch it fail. Write minimal code to pass.
+## When to use
 
-**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
-**Violating the letter of the rules is violating the spirit of the rules.**
+New features, bug fixes, refactors and behaviour changes. For a bug, first write a test that
+reproduces it; that test proves the fix and guards against regression.
 
-Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression. Never fix bugs without a test.
+Skip for throwaway prototypes, generated code and config files, after checking with your
+human partner.
 
-## When to Use
+If production code already exists before its test, delete it and re-implement from the
+test. Keeping it "as reference" lets it shape the test, which defeats the point.
 
-**Always:** New features, bug fixes, refactoring, behavior changes.
+## Red, green, refactor
 
-**Exceptions (ask your human partner):** Throwaway prototypes, generated code, configuration files.
+### RED: one failing test
 
-Thinking "skip TDD just this once"? Stop. That's rationalization.
+Write one test for one behaviour, with a name that describes it and real code rather than
+mocks where possible.
 
-## The Iron Law
+```go
+func TestRetry_SucceedsOnThirdAttempt(t *testing.T) {
+	attempts := 0
+	op := func() (string, error) {
+		attempts++
+		if attempts < 3 {
+			return "", errors.New("fail")
+		}
+		return "ok", nil
+	}
 
-```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
-```
+	got, err := Retry(t.Context(), op)
 
-Write code before the test? Delete it. Start over.
-
-**No exceptions:** Don't keep it as "reference". Don't "adapt" it while writing tests. Don't look at it. Delete means delete. Implement fresh from tests.
-
-`Production code → test exists and failed first. Otherwise → not TDD.` No exceptions without your human partner's permission.
-
-## Red-Green-Refactor
-
-### RED - Write Failing Test
-
-Write one minimal test showing what should happen.
-
-<Good>
-```typescript
-test('retries failed operations 3 times', async () => {
-  let attempts = 0;
-  const operation = () => {
-    attempts++;
-    if (attempts < 3) throw new Error('fail');
-    return 'success';
-  };
-  const result = await retryOperation(operation);
-  expect(result).toBe('success');
-  expect(attempts).toBe(3);
-});
-```
-Clear name, tests real behavior, one thing
-</Good>
-
-<Bad>
-```typescript
-test('retry works', async () => {
-  const mock = jest.fn()
-    .mockRejectedValueOnce(new Error())
-    .mockRejectedValueOnce(new Error())
-    .mockResolvedValueOnce('success');
-  await retryOperation(mock);
-  expect(mock).toHaveBeenCalledTimes(3);
-});
-```
-Vague name, tests mock not code
-</Bad>
-
-**Requirements:** One behavior. Clear name. Real code (no mocks unless unavoidable).
-
-### Verify RED - Watch It Fail
-
-**MANDATORY. Never skip.**
-
-```bash
-npm test path/to/test.test.ts
-```
-
-Confirm: test fails (not errors), failure message is expected, fails because feature missing (not typos).
-
-**Test passes?** You're testing existing behavior. Fix test.
-**Test errors?** Fix error, re-run until it fails correctly.
-
-### GREEN - Minimal Code
-
-Write simplest code to pass the test.
-
-<Good>
-```typescript
-async function retryOperation<T>(fn: () => Promise<T>): Promise<T> {
-  for (let i = 0; i < 3; i++) {
-    try { return await fn(); } catch (e) { if (i === 2) throw e; }
-  }
-  throw new Error('unreachable');
-}
-```
-Just enough to pass
-</Good>
-
-<Bad>
-```typescript
-async function retryOperation<T>(
-  fn: () => Promise<T>,
-  options?: { maxRetries?: number; backoff?: 'linear' | 'exponential'; onRetry?: (attempt: number) => void }
-): Promise<T> {
-  // YAGNI
-}
-```
-Over-engineered
-</Bad>
-
-Don't add features, refactor other code, or "improve" beyond the test.
-
-### Verify GREEN - Watch It Pass
-
-**MANDATORY.**
-
-```bash
-npm test path/to/test.test.ts
-```
-
-Confirm: test passes, other tests still pass, output pristine (no errors, warnings).
-
-**Test fails?** Fix code, not test. **Other tests fail?** Fix now.
-
-### REFACTOR - Clean Up
-
-After green only: remove duplication, improve names, extract helpers. Keep tests green. Don't add behavior.
-
-### Repeat
-
-Next failing test for next feature.
-
-## Good Tests
-
-| Quality | Good | Bad |
-|---------|------|-----|
-| **Minimal** | One thing. "and" in name? Split it. | `test('validates email and domain and whitespace')` |
-| **Clear** | Name describes behavior | `test('test1')` |
-| **Shows intent** | Demonstrates desired API | Obscures what code should do |
-
-When mocking, test real behavior not mock behavior. Don't add test-only methods to production classes. Mock only when you understand the dependency.
-
-## Example: Bug Fix
-
-**Bug:** Empty email accepted
-
-**RED:**
-```typescript
-test('rejects empty email', async () => {
-  const result = await submitForm({ email: '' });
-  expect(result.error).toBe('Email required');
-});
-```
-
-**Verify RED:**
-```bash
-$ npm test
-FAIL: expected 'Email required', got undefined
-```
-
-**GREEN:**
-```typescript
-function submitForm(data: FormData) {
-  if (!data.email?.trim()) {
-    return { error: 'Email required' };
-  }
-  // ...
+	require.NoError(t, err)
+	require.Equal(t, "ok", got)
+	require.Equal(t, 3, attempts)
 }
 ```
 
-**Verify GREEN:**
-```bash
-$ npm test
-PASS
+A vague name (`TestRetryWorks`) or a test that only asserts mock call counts checks the
+mock, not the code.
+
+Run it and confirm it fails because the feature is missing, not because of a compile error
+or typo. If it passes, it covers existing behaviour: fix the test. If it errors, fix the
+error and re-run until it fails for the right reason.
+
+### GREEN: minimum code
+
+Write the simplest code that passes. Adding options, backoff or other unrequested features
+here is speculative and untested.
+
+```go
+func Retry[T any](ctx context.Context, op func() (T, error)) (T, error) {
+	var zero T
+	var err error
+	for range 3 {
+		var v T
+		if v, err = op(); err == nil {
+			return v, nil
+		}
+	}
+	return zero, err
+}
 ```
 
-**REFACTOR:** Extract validation for multiple fields if needed.
+Re-run: the test passes, other tests still pass, and the output has no warnings. If a test
+fails, fix the code, not the test.
 
-## Verification Checklist
+### REFACTOR
 
-Before marking work complete:
+Only once green: remove duplication, improve names, extract helpers. Keep tests green and
+add no behaviour.
 
-- [ ] Every new function/method has a test
-- [ ] Watched each test fail before implementing
-- [ ] Each test failed for expected reason (feature missing, not typo)
-- [ ] Wrote minimal code to pass each test
-- [ ] All tests pass
-- [ ] Output pristine (no errors, warnings)
-- [ ] Tests use real code (mocks only if unavoidable)
-- [ ] Edge cases and errors covered
+## Good tests
 
-Can't check all boxes? You skipped TDD. Start over.
+- **One behaviour.** An "and" in the name means split it.
+- **Clear name.** It says what should happen, so a failure reads as a spec.
+- **Real code.** Mock only what you can't run, and assert behaviour, not mock calls. Don't
+  add test-only methods to production types.
 
-## When Stuck
+## Before calling it done
 
-| Problem | Solution |
-|---------|----------|
-| Don't know how to test | Write wished-for API. Write assertion first. Ask your human partner. |
-| Test too complicated | Design too complicated. Simplify interface. |
-| Must mock everything | Code too coupled. Use dependency injection. |
-| Test setup huge | Extract helpers. Still complex? Simplify design. |
+- Every new function has a test that you watched fail for the expected reason.
+- Each test got only the minimum code needed.
+- All tests pass with clean output.
+- Edge cases and error paths are covered.
+
+If you can't tick all of these, go back to the first test you skipped.
+
+## When stuck
+
+| Problem | Try |
+|---|---|
+| Don't know how to test it | Write the API you wish existed, then the assertion. Ask your human partner. |
+| Test is too complicated | The design is too complicated. Simplify the interface. |
+| Must mock everything | Code is too coupled. Inject dependencies. |
+| Test setup is huge | Extract helpers. If still huge, simplify the design. |

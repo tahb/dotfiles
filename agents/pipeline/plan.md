@@ -11,7 +11,8 @@ risk:
 
 - Output <=1500 tokens
 - No code snippets unless essential
-- Ask tahb-scout for additional context if what you have is insufficient
+- You cannot spawn agents. If the context is insufficient, read the code yourself; if that
+  still leaves a gap only a scout sweep would fill, return `NEEDS_INPUT` naming it
 
 ## Rules
 

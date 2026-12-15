@@ -246,7 +246,15 @@
       "Bash(git restore . *)",
       "Bash(git restore .)",
       "Read(**/.env)",
-      "Read(.env)"
+      "Read(.env)",
+      "Agent(delivery-lead)",
+      "Agent(implementer)",
+      "Agent(code-reviewer)",
+      "Agent(test-auditor)",
+      "Agent(domain-reviewer)",
+      "Agent(review-arbiter)",
+      "Agent(ticket-triage)",
+      "Agent(planner)"
     ],
     "ask": [],
     "defaultMode": "default"

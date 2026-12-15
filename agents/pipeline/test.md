@@ -1,6 +1,6 @@
 # Test
 
-Receives: `$WT` (worktree path), `$PLAN` (plan file path), `$SHA` (commit SHA).
+Receives: `$WT` (worktree path), `$PLAN` (plan file path).
 
 ## Default policy
 
@@ -41,6 +41,8 @@ Receives: `$WT` (worktree path), `$PLAN` (plan file path), `$SHA` (commit SHA).
 
 4. Return to orchestrator
 
+    Add `Tree: <git -C $WT rev-parse HEAD^{tree}>` to the report: the approver matches
+    it against the final tree, which stays the same when SPLIT rewrites commits.
     Pass full report. Orchestrator routes based on failure labels.
 
 ## Testing rules
