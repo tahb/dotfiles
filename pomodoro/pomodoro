@@ -1,7 +1,9 @@
 #!/bin/bash
 # 50 minutes on, 15 off. A dialog appears when focus ends: Snooze 10 min,
 # Start break (ignore it for 2 min and it starts anyway), or Skip break
-# (go straight to the next focus block). "I'm back" starts the next 50 min.
+# (go straight to the next focus block). The break-over alert has "Stop pomodoro"
+# (same as `pomodoro stop`: no more alerts until login or `pomodoro start`) and
+# "I'm back", which starts the next 50 min.
 # Wall-clock deadlines so sleep/wake is safe.
 #
 #   pomodoro status    launchd state, current phase and time left
@@ -9,12 +11,14 @@
 #   pomodoro stop      unload it until next login or `pomodoro start`
 #   pomodoro restart   stop then start (resets the timer)
 #   pomodoro logs      tail the log
+#   pomodoro skip      skip the current break (or the break check-in)
+#   pomodoro info      key=value state for the menu bar app
 #   pomodoro run       the loop itself (launchd runs this)
 #
 # Durations are overridable for testing: POMODORO_WORK_SECS, POMODORO_BREAK_SECS,
 # POMODORO_SNOOZE_SECS, POMODORO_TICK_SECS, POMODORO_DIALOG_WAIT_SECS,
 # POMODORO_SOUND_BREAK, POMODORO_SOUND_FOCUS (names in /System/Library/Sounds),
-# POMODORO_STATE.
+# POMODORO_STATE, POMODORO_STREAK, POMODORO_DAY_SECS (working day, default 8h).
 set -u
 
 WORK=${POMODORO_WORK_SECS:-3000}
@@ -27,9 +31,15 @@ SOUND_FOCUS=${POMODORO_SOUND_FOCUS:-Hero}
 BREAK_MINS=$((BREAK / 60))
 STATE=${POMODORO_STATE:-$HOME/.local/state/pomodoro/state}
 SKIP_FILE="$HOME/.local/state/pomodoro/skip"
+STREAK_FILE=${POMODORO_STREAK:-$HOME/.local/state/pomodoro/streak}
+DAY=${POMODORO_DAY_SECS:-28800}
+TOTAL=$((DAY / (WORK + BREAK)))
+((TOTAL < 1)) && TOTAL=1
 ICON_FILE="$HOME/dotfiles/pomodoro/tomato.icns"
 ICON="note"
 [[ -r $ICON_FILE ]] && ICON="POSIX file \"$ICON_FILE\""
+ICON_DIR="$HOME/dotfiles/pomodoro/icons"
+STAGES=6 # tomato-0 (green) .. tomato-6 (red), see gen-icons.go
 LABEL=com.thipkin.pomodoro
 DOMAIN="gui/$(id -u)"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
@@ -39,6 +49,26 @@ now() { date +%s; }
 
 set_phase() { # phase deadline
   printf '%s %s %s\n' "$1" "$2" "${3:-}" >"$STATE"
+}
+
+# Breaks completed today; the count resets when the date changes.
+breaks_done() {
+  local day count
+  [[ -r $STREAK_FILE ]] && read -r day count <"$STREAK_FILE"
+  [[ ${day:-} == "$(date +%F)" ]] && echo "${count:-0}" || echo 0
+}
+
+bump_breaks() {
+  printf '%s %s\n' "$(date +%F)" $(($(breaks_done) + 1)) >"$STREAK_FILE"
+}
+
+# Tomato ripens from green to red as today's breaks are completed.
+set_icon() { # breaks-done
+  local st=$((($1 * STAGES + TOTAL / 2) / TOTAL)) f
+  ((st > STAGES)) && st=$STAGES
+  f="$ICON_DIR/tomato-$st.icns"
+  [[ -r $f ]] && ICON="POSIX file \"$f\""
+  return 0
 }
 
 loaded() { launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; }
@@ -51,8 +81,8 @@ start() {
 
 stop() {
   if ! loaded; then echo "not running"; return 0; fi
+  rm -f "$STATE" # first: bootout kills this script when called from the dialog
   launchctl bootout "$DOMAIN/$LABEL"
-  rm -f "$STATE"
   echo "stopped (returns at next login or with: pomodoro start)"
 }
 
@@ -69,7 +99,23 @@ status() {
   read -r phase deadline _ <"$STATE"
   left=$((deadline - $(now)))
   ((left < 0)) && left=0
-  printf '%s: %dm%02ds left\n' "$phase" $((left / 60)) $((left % 60))
+  printf '%s: %dm%02ds left (%d of %d breaks today)\n' "$phase" \
+    $((left / 60)) $((left % 60)) "$(breaks_done)" "$TOTAL"
+}
+
+# Machine-readable state for the menu bar app (pomodoro-menu.swift).
+info() {
+  local phase="" deadline=0 left=0 n st
+  n=$(breaks_done)
+  st=$((($n * STAGES + TOTAL / 2) / TOTAL))
+  ((st > STAGES)) && st=$STAGES
+  if loaded && [[ -r $STATE ]]; then
+    read -r phase deadline _ <"$STATE"
+    left=$((deadline - $(now)))
+    ((left < 0)) && left=0
+  fi
+  loaded && echo "running=1" || echo "running=0"
+  printf 'phase=%s\nleft=%s\ndone=%s\ntotal=%s\nstage=%s\n' "$phase" "$left" "$n" "$TOTAL" "$st"
 }
 
 wait_until() { # deadline
@@ -96,6 +142,7 @@ ${giveup:+giving up after $giveup}" 2>/dev/null)
 run() {
   local choice snooze_btn="Snooze $((SNOOZE / 60)) min"
   local break_btn="Start break" skip_btn="Skip break" skip=0
+  local n label stop_btn="Stop pomodoro"
   mkdir -p "$(dirname "$STATE")"
   while :; do
     set_phase focus $(($(now) + WORK))
@@ -109,7 +156,11 @@ run() {
 
     # Ignoring or dismissing the dialog starts the break, so it never stalls.
     while :; do
-      choice=$(dialog "Focus block done. Take a $((BREAK / 60))-minute break.
+      n=$(($(breaks_done) + 1))
+      set_icon $((n - 1))
+      label="Break $n of $TOTAL"
+      ((n > TOTAL)) && label="Bonus break $n (goal of $TOTAL reached)"
+      choice=$(dialog "Focus block done. $label: take a $((BREAK / 60))-minute break.
 Eye and movement break: look at something far away, stand up, walk, stretch." \
         "$SOUND_BREAK" "$DIALOG_WAIT" "$snooze_btn" "$skip_btn" "$break_btn")
       [[ $choice == "$skip_btn" ]] && { skip=1; break; }
@@ -128,11 +179,19 @@ Eye and movement break: look at something far away, stand up, walk, stretch." \
         continue
     fi
 
+    bump_breaks
+    set_icon "$(breaks_done)"
     # The next focus block is timed from your check-in, not the break's end.
     set_phase checkin "$(now)"
     # Re-ask if it was dismissed with Esc rather than answered.
-    until [[ $(dialog "Break over. Check in when you're back." \
-      "$SOUND_FOCUS" "" "I'm back") == "I'm back" ]]; do :; done
+    while :; do
+      choice=$(dialog "Break over. You've completed $(breaks_done) of $TOTAL breaks today.
+
+Check in when you're back." \
+        "$SOUND_FOCUS" "" "$stop_btn" "I'm back")
+      [[ $choice == "$stop_btn" ]] && stop # unloads the agent, ending this loop
+      [[ $choice == "I'm back" ]] && break
+    done
   done
 }
 
@@ -142,6 +201,7 @@ case ${1:-run} in
   start) start ;;
   stop) stop ;;
   restart) stop; start ;;
+  info) info ;;
   logs) tail -n 50 -f "$LOG" ;;
   skip)
     if ! loaded; then
@@ -151,5 +211,5 @@ case ${1:-run} in
     touch "$SKIP_FILE"
     echo "skip requested"
     ;;
-  *) echo "usage: pomodoro {status|start|stop|restart|logs|skip|run}" >&2; exit 2 ;;
+  *) echo "usage: pomodoro {status|start|stop|restart|logs|skip|info|run}" >&2; exit 2 ;;
 esac

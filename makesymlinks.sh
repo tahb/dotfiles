@@ -69,4 +69,5 @@ ln -sfn "$DOTFILES/rex/init.lua" "$HOME/.config/rex/init.lua"
 echo "  pomodoro"
 # Pomodoro LaunchAgent (50 on / 10 off), starts at login
 "$DOTFILES/pomodoro/install.sh"
+"$DOTFILES/pomodoro/install-menu.sh"
 echo "Symlinks done."

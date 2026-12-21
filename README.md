@@ -49,7 +49,13 @@ git clone git@github.com:tahb/dotfiles.git
 
 Pomodoro runs 50 min focus / 10 min break from login. A dialog appears when focus ends:
 Snooze 10 min or Start break (ignored for 2 minutes, the break starts anyway). When the
-break ends, "I'm back" starts the next 50 minutes from your check-in. Control it with
+break ends, "I'm back" starts the next 50 minutes from your check-in, or "Stop pomodoro"
+stops it entirely (no more alerts until next login or `pomodoro start`). Alerts show
+daily progress ("Break 2 of 7", "You've completed 2 of 7") against an 8-hour day
+(`POMODORO_DAY_SECS`), and the tomato ripens from green to red as you complete breaks
+(icons made by `pomodoro/gen-icons.go`). A native menu bar item
+(`pomodoro/pomodoro-menu.swift`, built by `pomodoro/install-menu.sh`) shows the same status
+and has Start, Stop, Restart and Skip. Control it with
 `pomodoro status|start|stop|restart|logs`.
 
 ## Agents
