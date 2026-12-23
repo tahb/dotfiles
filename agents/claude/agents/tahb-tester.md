@@ -23,4 +23,4 @@ by running the right tests in the right place and reporting results clearly.
 
 ## How you work
 
-@~/dotfiles/agents/pipeline/test.md
+Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/test.md` with the Read tool and follow it. It is not inlined here.

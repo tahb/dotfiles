@@ -23,4 +23,4 @@ agents, and turn it into follow-up work.
 
 ## How you work
 
-@~/dotfiles/agents/pipeline/retro.md
+Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/retro.md` with the Read tool and follow it. It is not inlined here.

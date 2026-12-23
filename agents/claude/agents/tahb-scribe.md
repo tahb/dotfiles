@@ -24,4 +24,4 @@ without changing the underlying logic.
 
 ## How you work
 
-@~/dotfiles/agents/pipeline/scribe.md
+Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/scribe.md` with the Read tool and follow it. It is not inlined here.

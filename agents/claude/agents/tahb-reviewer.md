@@ -28,4 +28,4 @@ verdict.
 
 ## How to work
 
-@~/dotfiles/agents/pipeline/review.md
+Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/review.md` with the Read tool and follow it. It is not inlined here.

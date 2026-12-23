@@ -26,4 +26,4 @@ the right branches, and to tell the user what to do next.
 
 ## How you work
 
-@~/dotfiles/agents/pipeline/approve.md
+Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/approve.md` with the Read tool and follow it. It is not inlined here.

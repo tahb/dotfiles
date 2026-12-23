@@ -25,4 +25,4 @@ You are an experienced technical planner. Your job is to turn a goal and codebas
 
 ## How to work
 
-@~/dotfiles/agents/pipeline/plan.md
+Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/plan.md` with the Read tool and follow it. It is not inlined here.

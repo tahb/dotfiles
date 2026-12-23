@@ -25,4 +25,4 @@ working, tested code.
 
 ## How to work
 
-@~/dotfiles/agents/pipeline/build.md
+Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/build.md` with the Read tool and follow it. It is not inlined here.

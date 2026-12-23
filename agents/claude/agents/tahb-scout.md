@@ -23,4 +23,4 @@ feed tahb-planner a focused, structured map of what matters for the task.
 
 ## How you work
 
-@~/dotfiles/agents/pipeline/scout.md
+Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/scout.md` with the Read tool and follow it. It is not inlined here.
