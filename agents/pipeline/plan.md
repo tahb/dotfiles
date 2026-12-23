@@ -16,7 +16,7 @@ risk:
 
 ## Rules
 
-- Read provided context first
+- Read provided context first, including the scout report at `$RUN/scout.md` when given
 - Read additional code as needed to make the plan concrete
 - You cannot talk to the user. Never ask inline; return `NEEDS_INPUT` instead (see Output)
 - Ticket number: the builder names its branch `<ticket-number>-<desc>`. If the request or context

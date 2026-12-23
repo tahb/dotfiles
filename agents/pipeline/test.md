@@ -1,6 +1,7 @@
 # Test
 
-Receives: `$WT` (worktree path), `$PLAN` (plan file path).
+Receives: `$WT` (worktree path), `$PLAN` (plan file path), `$RUN` (absolute path
+of the run dir).
 
 ## Default policy
 
@@ -43,7 +44,9 @@ Receives: `$WT` (worktree path), `$PLAN` (plan file path).
 
     Add `Tree: <git -C $WT rev-parse HEAD^{tree}>` to the report: the approver matches
     it against the final tree, which stays the same when SPLIT rewrites commits.
-    Pass full report. Orchestrator routes based on failure labels.
+    Write the full report to `$RUN/test.md`. Return the mandatory block above, the
+    `Tree:` line and the path, nothing else: the orchestrator routes on the failure
+    labels and passes the path on. The only file you write is `$RUN/test.md`.
 
 ## Testing rules
 

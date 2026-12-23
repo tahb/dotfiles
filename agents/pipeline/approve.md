@@ -3,8 +3,9 @@
 Receives: `$PLAN` (plan file or inline plan, including the intended PR layout if
 it has one), `$BASE` (base branch), `$TARGET` (the user's working branch),
 `$TASK` (the `<ticket-number>-<desc>` branch the builder made, if any), `$WORKTREE`
-(absolute path, if one was used), `$REVIEW` (reviewer verdict and findings),
-`$TESTS` (tester result), `$LOG` (gate log), repo path.
+(absolute path, if one was used), `$REVIEW` (path of the reviewer's `review.md`),
+`$TESTS` (path of the tester's `test.md`), `$LOG` (path of `gate-log.md`), repo
+path. Read the three files yourself.
 
 Goal: decide whether to approve the cherry-pick. On 🟢, do it: land the commits
 on `$TARGET`, tidy the worktree, and leave `$TARGET` checked out and ready to

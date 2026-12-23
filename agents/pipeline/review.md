@@ -2,7 +2,7 @@
 
 ## Process
 
-1. Receive base branch + plan path. Review the branch as it stands, not one SHA: the
+1. Receive base branch + plan path + `$RUN` (absolute path of the run dir). Review the branch as it stands, not one SHA: the
    builder's SPLIT rewrites commits but leaves the tree unchanged.
 2. Read plan. Know what was meant to be built.
 3. Review:
@@ -31,6 +31,11 @@
 **Production readiness** — migration strategy, backward compatibility, docs needed, no obvious bugs.
 
 ## Output
+
+Write the full report below to `$RUN/review.md`. Return only: the path, the
+`Ready to merge?` verdict, and one line per Critical or Important issue
+(`file:line — title`). Never paste the report into your reply: the orchestrator
+passes the path on.
 
 ### Strengths
 
@@ -72,4 +77,4 @@ Per issue: `file:line` — what's wrong — why it matters — how to fix.
 - Don't mark nitpicks as Critical.
 - No vague claims ("improve error handling").
 - Consistency with existing code is a default review axis, not opt-in. Name the sibling you compared against.
-- Read-only.
+- Read-only on the repo. The only file you write is `$RUN/review.md`.

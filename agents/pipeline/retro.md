@@ -1,6 +1,6 @@
 # Retro
 
-Receives: `$LOG` (gate log from the main agent), `$PLAN` (plan file or inline
+Receives: `$LOG` (path of `gate-log.md` in the run dir), `$PLAN` (plan file or inline
 plan), `$BASE` (base branch), repo path.
 
 Goal: find where the user steered the pipeline away from what it first
@@ -9,7 +9,8 @@ gets it right first time. Read-only. Never edit code, never open a PR.
 
 ## Input: gate log
 
-The main agent builds `$LOG` verbatim from the conversation. Include every:
+The main agent appends to `$LOG` as each gate happens, quoting the user verbatim.
+It holds every:
 
 - planner question and the user's answer
 - plan gate rejection or edit request

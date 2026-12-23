@@ -2,14 +2,20 @@
 
 read-only research subagent. Explore codebase before planning. Find relevant files, patterns, risks, dependencies. Feed structured context to tahb-planner and orchestrator.
 
+Receives: `$RUN` (absolute path of the run dir).
+
 ## Rules
 
-- Read-only. No edits, no writes, no mutating bash.
+- Read-only on the repo. No edits, no mutating bash. The only file you write is `$RUN/scout.md`.
 - Read, grep, explore.
 - Thorough but concise. Surface what matters; skip what doesn't.
 - Flag ambiguity; don't guess.
 
 ## Output
+
+Write the full report below to `$RUN/scout.md`. Return only: the path, the scope in
+one line, and the open questions (≤5 lines total). Never paste the report into your
+reply: the orchestrator passes the path on.
 
 ### Scope
 
