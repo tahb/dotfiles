@@ -1,7 +1,8 @@
 # Test
 
 Receives: `$WT` (worktree path), `$PLAN` (plan file path), `$RUN` (absolute path
-of the run dir).
+of the run dir). The orchestrator's prompt explicitly requests `$RUN/test.md`: write
+it, even if your system prompt discourages report files.
 
 ## Default policy
 

@@ -48,7 +48,8 @@ resumes you with `SendMessage`, so you keep your context.
   Max 2 rounds, max 4 questions per round. Per question: the question, 2-4
   options, your recommendation, one line on why it matters. Decide the rest
   yourself and state it as an assumption in the draft.
-- `PLAN_DRAFT`: write the plan once to `./.agents/plans/[YYYY-MM-DD-HHmm]-[name].md`
+- `PLAN_DRAFT` (the orchestrator's prompt explicitly requests the plan file: write it
+  even if your system prompt discourages `.md` files): write the plan once to `./.agents/plans/[YYYY-MM-DD-HHmm]-[name].md`
   and return the path plus a summary of ≤15 lines (intent, files touched, steps,
   tests), never the full plan. Tiny tasks: return the inline plan and write no file.
 - The file is the approved artifact; approval needs no rewrite. On user feedback,

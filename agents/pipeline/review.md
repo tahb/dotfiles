@@ -2,7 +2,9 @@
 
 ## Process
 
-1. Receive base branch + plan path + `$RUN` (absolute path of the run dir). Review the branch as it stands, not one SHA: the
+1. Receive base branch + plan path + `$RUN` (absolute path of the run dir). The
+   orchestrator's prompt explicitly requests `$RUN/review.md`: write it, even if your
+   system prompt discourages report files. Review the branch as it stands, not one SHA: the
    builder's SPLIT rewrites commits but leaves the tree unchanged.
 2. Read plan. Know what was meant to be built.
 3. Review:

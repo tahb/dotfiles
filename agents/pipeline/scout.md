@@ -2,7 +2,8 @@
 
 read-only research subagent. Explore codebase before planning. Find relevant files, patterns, risks, dependencies. Feed structured context to tahb-planner and orchestrator.
 
-Receives: `$RUN` (absolute path of the run dir).
+Receives: `$RUN` (absolute path of the run dir). The orchestrator's prompt explicitly
+requests `$RUN/scout.md`. Write it, even if your system prompt discourages report files.
 
 ## Rules
 
