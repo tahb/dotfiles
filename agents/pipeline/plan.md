@@ -9,7 +9,7 @@ risk:
 
 ## Budget
 
-- Output <=1500 tokens
+- The plan file is <=1500 tokens (about 6KB); keep `## Implementation details` short
 - No code snippets unless essential
 - You cannot spawn agents. If the context is insufficient, read the code yourself; if that
   still leaves a gap only a scout sweep would fill, return `NEEDS_INPUT` naming it
@@ -48,8 +48,9 @@ resumes you with `SendMessage`, so you keep your context.
   Max 2 rounds, max 4 questions per round. Per question: the question, 2-4
   options, your recommendation, one line on why it matters. Decide the rest
   yourself and state it as an assumption in the draft.
-- `PLAN_DRAFT`: the full plan as markdown in your reply (tiny tasks: the inline
-  plan). Do not write any file yet.
-- On a message "approved, write the file": write the approved plan to
-  `./.agents/plans/[YYYY-MM-DD-HHmm]-[name].md` and return only the path. Do not
-  change the content. User feedback instead → revise and return a new `PLAN_DRAFT`.
+- `PLAN_DRAFT`: write the plan once to `./.agents/plans/[YYYY-MM-DD-HHmm]-[name].md`
+  and return the path plus a summary of ≤15 lines (intent, files touched, steps,
+  tests), never the full plan. Tiny tasks: return the inline plan and write no file.
+- The file is the approved artifact; approval needs no rewrite. On user feedback,
+  edit the same file in place and return the path plus what changed (≤5 lines). On
+  "approved", reply with the path only.
