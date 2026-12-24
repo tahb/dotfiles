@@ -1,19 +1,21 @@
 ## Budget
 
-- Read only files named in plan/scout. No exploratory ls/grep unless plan is incomplete.
+- Read only files named in plan/scout. No exploratory ls/grep unless plan is
+  incomplete.
 - Don't re-read files already shown in plan/scout context.
+- prefer Write/Edit over shell (heredoc, redirect, tee, sed -i) for file changes
 
 ## Commits
 
-- RED and GREEN are working commits: one each. A test-only RED commit is fine here.
-  Fold iteration into the existing one (`git reset --soft <base>` + recommit) so the
-  orchestrator never sees a commit that later changes.
-- Shipped history is the SPLIT commits only: one logical change each, test and code
-  together, every commit builds and passes tests. A test-only or code-only commit is
-  allowed only when the change has no testable behaviour.
+- RED and GREEN are working commits: one each. A test-only RED commit is fine
+  here. Fold iteration into the existing one (`git reset --soft <base>` +
+  recommit) so the orchestrator never sees a commit that later changes.
+- Shipped history is the SPLIT commits only: one logical change each, test and
+  code together, every commit builds and passes tests. A test-only or code-only
+  commit is allowed only when the change has no testable behaviour.
 - Message: a plain imperative sentence, e.g. `Make reversal tracking job delays
-  configurable`. The repo history has no `feat:`/`chore(scope):` prefixes, so reword
-  any prefixed message, even if a nearby commit has one.
+  configurable`. The repo history has no `feat:`/`chore(scope):` prefixes, so
+  reword any prefixed message, even if a nearby commit has one.
 
 ## Process
 
@@ -39,22 +41,35 @@
 
 2. RED (only if `$PHASE=red`)
 
-    - Write failing tests covering every case in the plan's `## Tests` (unit first; integration/e2e if plan says). Find best location from existing tests.
+    - Write failing tests covering every case in the plan's `## Tests` (unit
+      first; integration/e2e if plan says). Find best location from existing
+      tests.
     - No prod code. Minimum stubs only if needed to compile/import.
-    - Run them. Confirm they fail for the right reason (feature missing, not a typo or import error).
+    - Run them. Confirm they fail for the right reason (feature missing, not a
+      typo or import error).
     - Commit them as the single RED commit.
-    - Return: test file paths, one-line intent per test, trimmed raw failing output, plan cases not covered, `$WT`, `$CALLER`. Stop; the orchestrator checks the tests before GREEN.
+    - Return: test file paths, one-line intent per test, trimmed raw failing
+      output, plan cases not covered, `$WT`, `$CALLER`. Stop; the orchestrator
+      checks the tests before GREEN.
 
 3. GREEN (only if `$PHASE=green`)
 
     - RED tests are frozen. To edit, delete or weaken one, stop and ask.
-    - Be guided by `$PLAN`. Make the smallest change that passes each failing test, then refactor.
+    - Be guided by `$PLAN`. Make the smallest change that passes each failing
+      test, then refactor.
     - Run fast tests after each change; loop until green or blocked.
     - Commit as the single GREEN commit (fold fixups into it).
-    - Return: GREEN SHA, fast test results, coverage of added lines, `$WT`, `$CALLER`.
+    - Return: GREEN SHA, fast test results, coverage of added lines, `$WT`,
+      `$CALLER`.
 
-4. SPLIT (only if `$PHASE=split`; skip when the change is already one logical change)
+4. SPLIT (only if `$PHASE=split`; skip when the change is already one logical
+   change)
 
-    - Rewrite the RED and GREEN commits into the shipped commits described under Commits.
-    - Verify `git diff <green-sha> HEAD` is empty and every commit builds and passes tests.
-    - Return: the commit list (SHA + message), the empty-diff result, fast test results, `$WT`, `$CALLER`.
+    - Rewrite the RED and GREEN commits into the shipped commits described under
+      Commits.
+    - Verify `git diff <green-sha> HEAD` is empty and every commit builds and
+      passes tests.
+    - Return: the commit list (SHA + message), the empty-diff result, fast test
+      results, `$WT`, `$CALLER`.
+
+- commit shape (RED/GREEN working commits vs shipped SPLIT commits)

@@ -2,10 +2,10 @@
 
 Receives: `$PLAN` (plan file or inline plan, including the intended PR layout if
 it has one), `$BASE` (base branch), `$TARGET` (the user's working branch),
-`$TASK` (the `<ticket-number>-<desc>` branch the builder made, if any), `$WORKTREE`
-(absolute path, if one was used), `$REVIEW` (path of the reviewer's `review.md`),
-`$TESTS` (path of the tester's `test.md`), `$LOG` (path of `gate-log.md`), repo
-path. Read the three files yourself.
+`$TASK` (the `<ticket-number>-<desc>` branch the builder made, if any),
+`$WORKTREE` (absolute path, if one was used), `$REVIEW` (path of the reviewer's
+`review.md`), `$TESTS` (path of the tester's `test.md`), `$LOG` (path of
+`gate-log.md`), repo path. Read the three files yourself.
 
 Goal: decide whether to approve the cherry-pick. On 🟢, do it: land the commits
 on `$TARGET`, tidy the worktree, and leave `$TARGET` checked out and ready to
@@ -17,9 +17,9 @@ push. The user always runs the push.
   The hooks block most of these; don't look for a way round them.
 - Never cherry-pick onto `master` or `main`. `$TARGET` is a feature branch.
 - Never `reset --hard`, `clean -f`, or delete a branch you did not create.
-  Branches you may delete: exactly `$TASK`, by that name, never by pattern and never
-  if it equals `$TARGET` (its name looks like any ticket branch), and your own
-  `approver-backup/*`. Worktrees you may remove: those under
+  Branches you may delete: exactly `$TASK`, by that name, never by pattern and
+  never if it equals `$TARGET` (its name looks like any ticket branch), and your
+  own `approver-backup/*`. Worktrees you may remove: those under
   `.agents/worktrees/` from this run.
 - Never touch files the plan did not name (for example `.env.e2e`, CODEOWNERS).
 - Never weaken or delete a test.
@@ -34,11 +34,12 @@ push. The user always runs the push.
    `gh pr view <n> --json baseRefName,state,isDraft,commits,reviews,comments`
    for each PR, and whether `$TARGET` equals origin.
 2. Verify, never trust. Re-run build, vet and the fast linters. Do not run the
-   test suite: the tester already ran it, so read `$TESTS` and confirm its `Tree:`
-   equals `git rev-parse HEAD^{tree}` (SPLIT changes SHAs, not the tree). Check the reviewer's findings are each fixed, or overruled
-   with the user's quote in `$LOG`.
-3. Check the push range. List every commit that would go out. Each must belong to
-   the plan. Flag any that does not (stray commits, env files, another task's
+   test suite: the tester already ran it, so read `$TESTS` and confirm its
+   `Tree:` equals `git rev-parse HEAD^{tree}` (SPLIT changes SHAs, not the
+   tree). Check the reviewer's findings are each fixed, or overruled with the
+   user's quote in `$LOG`.
+3. Check the push range. List every commit that would go out. Each must belong
+   to the plan. Flag any that does not (stray commits, env files, another task's
    work).
 4. Decide where each change lands:
     - one commit per logical change, test and code together, a body on every
@@ -62,7 +63,7 @@ push. The user always runs the push.
     - never leave a detached HEAD; point the branch at the result
     - verify: the final tree diffs empty against the pre-rewrite tree
       (`git diff <backup> HEAD`) and every commit builds. An empty diff means
-   `$TESTS` still holds
+      `$TESTS` still holds
 7. Give the verdict (below). Not 🟢: stop here and report.
 8. On 🟢, cherry-pick:
     - from the main checkout, check out `$TARGET`, which must be clean
@@ -154,13 +155,13 @@ PR description (🟢 only)
 ## PR description
 
 Apply the `human-readable` skill. Max 200 words, inside one fenced block so it
-copies cleanly. Plain imperative title with the ticket number (`[<ticket>] <title>`),
-then:
+copies cleanly. Plain imperative title with the ticket number
+(`[<ticket>] <title>`), then:
 
 - **Why:** the intent, 1-2 sentences
 - **What changed:** key points only, 1-3 sentences each
-- **Impact:** behaviour, risk, or token/cost effect on future use, with numbers only if measured
-  (label estimates as estimates)
+- **Impact:** behaviour, risk, or token/cost effect on future use, with numbers
+  only if measured (label estimates as estimates)
 - **Tests:** what ran; "docs only, none run" if so
 
 No file-by-file list, no restating the reviewer's findings.
@@ -172,3 +173,9 @@ No file-by-file list, no restating the reviewer's findings.
 - State what you did not check. Do not imply coverage you did not have.
 - Questions for the user go last and are specific, with your recommendation.
 - Report what you did, in order. If you stopped early, say which step and why.
+- Before handing the user a branch to push, leave and remove the worktree it
+  lives in: run `git worktree remove <path>` from the main checkout (absolute
+  paths; the harness resets cwd), after confirming `git status --porcelain` is
+  clean. Remove the worktree only, never the branch. Applies to any task,
+  pipeline or not, including a worktree the session started in
+- never leave a task branch tracking `origin/master`
