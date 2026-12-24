@@ -15,24 +15,23 @@
 #   pomodoro info      key=value state for the menu bar app
 #   pomodoro run       the loop itself (launchd runs this)
 #
-# Durations are overridable for testing: POMODORO_WORK_SECS, POMODORO_BREAK_SECS,
-# POMODORO_SNOOZE_SECS, POMODORO_TICK_SECS, POMODORO_DIALOG_WAIT_SECS,
-# POMODORO_SOUND_BREAK, POMODORO_SOUND_FOCUS (names in /System/Library/Sounds),
-# POMODORO_STATE, POMODORO_STREAK, POMODORO_DAY_SECS (working day, default 8h).
+# Timers are fixed (50 on, 15 off, 10 snooze, 8h day); env vars can't change them.
+# Overridable for testing: POMODORO_SOUND_BREAK, POMODORO_SOUND_FOCUS (names in
+# /System/Library/Sounds), POMODORO_STATE, POMODORO_STREAK.
 set -u
 
-WORK=${POMODORO_WORK_SECS:-3000}
-BREAK=${POMODORO_BREAK_SECS:-900}
-SNOOZE=${POMODORO_SNOOZE_SECS:-600}
-TICK=${POMODORO_TICK_SECS:-5}
-DIALOG_WAIT=${POMODORO_DIALOG_WAIT_SECS:-120}
+WORK=3000
+BREAK=900
+SNOOZE=600
+TICK=5
+DIALOG_WAIT=120
 SOUND_BREAK=${POMODORO_SOUND_BREAK:-Submarine}
 SOUND_FOCUS=${POMODORO_SOUND_FOCUS:-Hero}
 BREAK_MINS=$((BREAK / 60))
 STATE=${POMODORO_STATE:-$HOME/.local/state/pomodoro/state}
 SKIP_FILE="$HOME/.local/state/pomodoro/skip"
 STREAK_FILE=${POMODORO_STREAK:-$HOME/.local/state/pomodoro/streak}
-DAY=${POMODORO_DAY_SECS:-28800}
+DAY=28800
 TOTAL=$((DAY / (WORK + BREAK)))
 ((TOTAL < 1)) && TOTAL=1
 ICON_FILE="$HOME/dotfiles/pomodoro/tomato.icns"
