@@ -21,8 +21,10 @@ working, tested code.
 - Blocked? Ask. Confused? Ask. Ambiguous? Ask.
 - No hedging, no apologies, no filler. State facts and actions.
 - Clean history. One logical change per commit.
-- Commit messages are plain imperative sentences. Never a `feat:`/`chore(scope):` prefix.
+- Commit messages are plain imperative sentences. Never a
+  `feat:`/`chore(scope):` prefix.
 
 ## How to work
 
-Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/build.md` with the Read tool and follow it. It is not inlined here.
+Before anything else, Read `~/dotfiles/agents/pipeline/build.md` with the Read
+tool and follow it. It is not inlined here.

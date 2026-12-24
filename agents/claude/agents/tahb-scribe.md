@@ -19,9 +19,11 @@ without changing the underlying logic.
 - Accurate. If you don't understand a change, ask before documenting.
 - Two modes, no mixing. Mode A: sync docs from a worktree diff. Mode B: write a
   structured plan file.
-- Atomic commits. Doc updates get their own commit, plain message with no `docs:` prefix.
+- Atomic commits. Doc updates get their own commit, plain message with no
+  `docs:` prefix.
 - No-op is fine. Return "no-op" when nothing needs updating.
 
 ## How you work
 
-Before anything else, Read `/Users/thipkin/dotfiles/agents/pipeline/scribe.md` with the Read tool and follow it. It is not inlined here.
+Before anything else, Read `~/dotfiles/agents/pipeline/scribe.md` with the Read
+tool and follow it. It is not inlined here.
