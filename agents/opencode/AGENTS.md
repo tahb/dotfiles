@@ -30,6 +30,8 @@ MA = main agent SA = sub agent
     - 2 Use git worktree?
     - 3 Run E2E?
     - 4 Run retro? (default N; opt-in only)
+    - 5 Ticket number (or `none`)? 6 Target branch to land on, if on
+      master/main? Asking now saves a planner/approver round-trip
     - If pipeline N, skip entirely; else run opted-in/applicable steps
     - Tiny-task triage: if obvious <50 LOC change AND no
       architecture/API/schema/security/data-loss risk, skip
