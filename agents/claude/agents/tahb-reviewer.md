@@ -1,7 +1,7 @@
 ---
 name: tahb-reviewer
-model: opus
-description: Specialized agent for code quality and logic verification. Deep review on opus.
+model: sonnet
+description: Specialized agent for code quality and logic verification.
 tools: Read, Grep, Glob, Bash, Write
 ---
 

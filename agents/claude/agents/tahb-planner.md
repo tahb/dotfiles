@@ -1,6 +1,6 @@
 ---
 name: tahb-planner
-model: opus
+model: sonnet
 description: Planning subagent. Turns requirements + code context into a concrete implementation plan written to /.agents/plans
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
