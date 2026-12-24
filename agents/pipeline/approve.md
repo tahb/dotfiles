@@ -48,6 +48,13 @@ push. The user always runs the push.
       changes to existing production signatures or flow, when a refactor
       lands after the commit that uses it, or when a body joins unrelated
       changes with "and"
+    - Measure every commit with generated files excluded. Generated means sqlc
+      output (`app/*/internal/db/*.sql.go`), mockery output (`*/mock/*`) and
+      lockfiles. Per commit, count the hand-written files and the lines
+      (added + deleted), tests counted separately from non-test code
+    - 🟡 `Route: Builder (SPLIT)` when a commit has more than 1000 changed
+      lines (added + deleted, tests included) unless the excess is auto
+      generated. Hard limit: no reason in the body overrides it
     - 🟡 when a commit touches more than 3 non-test files or 150 non-test
       lines and its body gives no reason it cannot be smaller
     - a change goes in the lowest branch that owns the files it touches
@@ -140,7 +147,9 @@ What changed
 <2-3 sentences of intent>
 
 Push range
-<commits that go out, and any commit left out with where it is parked>
+<commits that go out, each as: SHA, subject, hand-written files, non-test
+lines, test lines, refactor|behaviour; and any commit left out with where it
+is parked>
 
 Done (🟢 only)
 <cherry-pick result with the empty-diff check, history rewrite with the backup
