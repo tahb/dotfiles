@@ -17,6 +17,13 @@
 - Shipped history is the SPLIT commits only: one logical change each, test and
   code together, every commit builds and passes tests. A test-only or code-only
   commit is allowed only when the change has no testable behaviour.
+- A refactor never shares a commit with new behaviour. A refactor changes no
+  observable behaviour and its existing tests pass untouched. Refactors ship
+  before the commit that first uses them (order: refactor, then feature), and
+  a refactor commit adds no test that depends on the feature.
+- A refactor commit's subject says so in plain words, e.g. `Refactor the
+  processor to stop on the first producer error`. A body says what stays the
+  same.
 - Message: a plain imperative sentence, e.g. `Make reversal tracking job delays
   configurable`. The repo history has no `feat:`/`chore(scope):` prefixes, so
   reword any prefixed message, even if a nearby commit has one.
@@ -71,9 +78,12 @@
 
     - Rewrite the RED and GREEN commits into the shipped commits described under
       Commits.
+    - Refactor pass first: for every changed non-test hunk ask "would this
+      exist without the feature?". If yes, move it into a refactor commit that
+      comes before the feature commit (see Commits).
     - Verify `git diff <green-sha> HEAD` is empty and every commit builds and
       passes tests.
-    - Return: the commit list (SHA + message), the empty-diff result, fast test
-      results, `$WT`, `$CALLER`.
+    - Return: the commit list (SHA + message), each labelled `refactor` or
+      `behaviour`, the empty-diff result, fast test results, `$WT`, `$CALLER`.
 
 - commit shape (RED/GREEN working commits vs shipped SPLIT commits)

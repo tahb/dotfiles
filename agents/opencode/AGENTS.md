@@ -16,6 +16,7 @@ plainly if my argument is weak. Focus on accuracy over agreement.
 - touch only what you must; don't change adjacent code
 - try to follow any existing conventions rather than creating new ones
 - write new scripts and one-off helpers in Go for readability
+- refactors are their own commits, shipped before the code that uses them
 - no single branch should be over 2000 lines of diff, prefer to use gh stacks
 
 ## Dev pipeline

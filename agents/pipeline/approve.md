@@ -44,6 +44,12 @@ push. The user always runs the push.
 4. Decide where each change lands:
     - one commit per logical change, test and code together, a body on every
       commit, no prefixes
+    - 🟡 `Route: Builder (SPLIT)` when a commit mixes feature tests with
+      changes to existing production signatures or flow, when a refactor
+      lands after the commit that uses it, or when a body joins unrelated
+      changes with "and"
+    - 🟡 when a commit touches more than 3 non-test files or 150 non-test
+      lines and its body gives no reason it cannot be smaller
     - a change goes in the lowest branch that owns the files it touches
     - the PR layout matches `$PLAN`: base branches, commit lists, stack order.
       No layout in the plan, or two plausible layouts: ask, do not guess
