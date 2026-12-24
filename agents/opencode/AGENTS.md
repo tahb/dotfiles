@@ -69,7 +69,9 @@ MA = main agent SA = sub agent
    one line (test count, ✓) without waiting. Any fail → stop and ask the user:
    show test list (name + one-line assert), failing output trimmed to ≤20 lines,
    gaps vs plan; await Y/n; reject → back to RED with feedback. Applies to tiny
-   tasks too. Log auto-passes in `$RUN/gate-log.md`
+   tasks too. Test-only task (plan states no production change, so tests pass
+   at once): passing tests are not a failure; check the plan's stated RED
+   evidence instead. Log auto-passes in `$RUN/gate-log.md`
 1. SA: Builder (GREEN) — resume the RED builder via `SendMessage` (don't spawn
    fresh: it already has the files in context), `$PHASE=green`; same worktree,
    RED tests frozen; implement + refactor
