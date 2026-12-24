@@ -27,6 +27,9 @@
 - Message: a plain imperative sentence, e.g. `Make reversal tracking job delays
   configurable`. The repo history has no `feat:`/`chore(scope):` prefixes, so
   reword any prefixed message, even if a nearby commit has one.
+- Every shipped commit has a body in plain prose, written for a reader who has
+  not seen the diff: why the change is needed, then the new state of the
+  system after it. Not a file list, not the subject repeated.
 
 ## Process
 

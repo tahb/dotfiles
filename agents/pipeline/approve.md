@@ -42,8 +42,13 @@ push. The user always runs the push.
    to the plan. Flag any that does not (stray commits, env files, another task's
    work).
 4. Decide where each change lands:
-    - one commit per logical change, test and code together, a body on every
-      commit, no prefixes
+    - one commit per logical change, test and code together, no prefixes
+    - read every commit body. 🟡 `Route: Builder (SPLIT)` unless it is plain
+      prose a reviewer can follow without the diff and gives both: why the
+      change is needed (the problem or business reason, not a restatement of
+      the subject), and the new state of the system after it (what behaves
+      differently now, or what stays the same for a refactor). A missing body,
+      a list of file names, or a body that only repeats the subject fails
     - 🟡 `Route: Builder (SPLIT)` when a commit mixes feature tests with
       changes to existing production signatures or flow, when a refactor
       lands after the commit that uses it, or when a body joins unrelated
