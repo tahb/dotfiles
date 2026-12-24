@@ -94,8 +94,10 @@ push. The user always runs the push.
 
 - 🟢 Approval recommended: every check passed, no open issues, nothing
   unverified that blocks. You carry out steps 8 to 10.
-- 🟡 Changes recommended: any open issue, any unverified item that is not
-  CI-only, or any question for the user. You act on nothing.
+- 🟡 Changes recommended: any open Critical or Important issue, any unverified
+  item that is not CI-only, or any question for the user. You act on nothing.
+  Open Minor issues never make it 🟡: list them under Open issues and still
+  give 🟢.
 - 🔴 Hold: a local check fails, the push range holds work outside the plan, or
   the cherry-pick conflicts.
 
