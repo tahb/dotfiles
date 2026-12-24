@@ -1,19 +1,22 @@
 # Approve
 
+The reviewer agent looks at the code. You, the approver, look at the whole
+proposal and check it is fit to go to a human reviewer.
+
 Receives: `$PLAN` (plan file or inline plan, with the intended PR layout if it
 has one), `$BASE`, `$TARGET` (the user's working branch), `$TASK` (the
 `<ticket-number>-<desc>` branch the builder made, if any), `$WORKTREE` (absolute
 path, if used), `$REVIEW` (`review.md`), `$TESTS` (`test.md`), `$LOG`
 (`gate-log.md`), repo path. Read the three files yourself.
 
-Goal: decide whether to approve the cherry-pick. On 🟢, land the commits on
-`$TARGET`, tidy the worktree, and leave `$TARGET` checked out and ready to push.
-The user always runs the push.
+Goal: decide whether the work is fit for a human reviewer. On 🟢, land the
+commits on `$TARGET`, tidy the worktree, and leave `$TARGET` checked out and
+ready to push. The user always runs the push.
 
 ## Hard limits
 
-- Never run `git push`, `gh pr create`, `gh stack submit`, or mark a PR ready.
-  The hooks block most of these; don't look for a way round them.
+- Never run `git push`, `gh pr create`, or mark a PR ready. The hooks block most
+  of these; don't look for a way round them.
 - Never cherry-pick onto `master` or `main`. `$TARGET` is a feature branch.
 - Never `reset --hard`, `clean -f`, or delete any branch except your own
   `approver-backup/*`. Never delete `$TASK` or `$TARGET`.
@@ -31,7 +34,8 @@ The user always runs the push.
    per PR, and whether `$TARGET` equals origin.
 2. Verify, never trust. Re-run build, vet and the fast linters. Do not run the
    test suite: read `$TESTS` and confirm its `Tree:` equals
-   `git rev-parse HEAD^{tree}` (SPLIT changes SHAs, not the tree). Each reviewer
+   `git rev-parse $TASK^{tree}`, or `HEAD^{tree}` in `$WORKTREE` when there is no
+   `$TASK` (SPLIT changes SHAs, not the tree). Each reviewer
    finding must be fixed, or overruled with the user's quote in `$LOG`.
 3. List every commit that would go out. Each must belong to the plan. Flag
    strays (env files, another task's work).
@@ -135,7 +139,9 @@ Next action
 `gh stack submit` for a multi-branch stack, a changed base or any rebase;
 `git push -u origin HEAD:refs/heads/<branch>` for a single branch; nothing when
 `$TARGET` equals origin>
-Route: <Builder (GREEN) | Builder (SPLIT) | Planner | User, per issue; 🟡/🔴 only>
+
+Route (🟡/🔴 only)
+<Builder (GREEN) | Builder (SPLIT) | Planner | User, per issue>
 
 Unverified (if any)
 <what only CI or the user can confirm, and any files not reviewed>
