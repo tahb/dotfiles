@@ -7,6 +7,10 @@
 
 ## Commits
 
+- Before every commit, run `git branch --show-current` and confirm it is the
+  branch you were given (`$TASK`, or the working branch if no worktree). Other
+  sessions can switch branches in a shared checkout; on a mismatch, stop and
+  report, never commit.
 - RED and GREEN are working commits: one each. A test-only RED commit is fine
   here. Fold iteration into the existing one (`git reset --soft <base>` +
   recommit) so the orchestrator never sees a commit that later changes.
